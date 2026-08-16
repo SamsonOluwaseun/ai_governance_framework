@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Risk Disclosure Builder — ai-governance-disclosure</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .sector-btn.active { background: #1e40af; color: white; border-color: #1e40af; }
+    .step { display: none; }
+    .step.active { display: block; }
+    .progress-bar { transition: width 0.4s ease; }
+    @media print {
+      #app-shell { display: none; }
+      #disclosure-output { display: block !important; }
+      .no-print { display: none; }
+    }
+    textarea:focus, input:focus, select:focus { outline: 2px solid #2563eb; outline-offset: 1px; }
+    .field-label { font-weight: 600; font-size: 0.875rem; color: #1e3a5f; margin-bottom: 0.25rem; }
+    .field-hint { font-size: 0.78rem; color: #6b7280; margin-bottom: 0.5rem; }
+    .required-badge { background: #fef2f2; color: #dc2626; font-size: 0.7rem; padding: 1px 6px; border-radius: 999px; margin-left: 6px; }
+    .evidence-chip { background: #eff6ff; color: #1d4ed8; font-size: 0.72rem; padding: 2px 8px; border-radius: 4px; border: 1px solid #bfdbfe; display: inline-block; margin-top: 4px; }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+<!-- HEADER -->
+<header class="bg-gradient-to-r from-blue-900 to-blue-700 text-white shadow-lg">
+  <div class="max-w-5xl mx-auto px-6 py-5 flex items-center justify-between">
+    <div>
+      <h1 class="text-xl font-bold tracking-tight">AI Risk Disclosure Builder</h1>
+      <p class="text-blue-200 text-sm mt-0.5">ai-governance-disclosure · Open-source · No data leaves your browser</p>
+    </div>
+    <a href="https://github.com/SamsonOluwaseun/ai_governance_framework"
+       target="_blank"
+       class="hidden md:flex items-center gap-2 text-sm bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg transition-colors no-print">
+      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+      View on GitHub
+    </a>
+  </div>
+</header>
+
+<!-- PROGRESS BAR -->
+<div class="bg-white border-b border-gray-200 no-print">
+  <div class="max-w-5xl mx-auto px-6">
+    <div class="flex items-center gap-1 py-3 text-xs font-medium text-gray-500">
+      <span id="step-label-1" class="step-label px-3 py-1 rounded-full bg-blue-100 text-blue-700">1. Choose Sector</span>
+      <div class="flex-1 h-0.5 bg-gray-200 mx-1"><div id="p1" class="progress-bar h-full bg-blue-500 w-0"></div></div>
+      <span id="step-label-2" class="step-label px-3 py-1 rounded-full text-gray-400">2. AI Systems</span>
+      <div class="flex-1 h-0.5 bg-gray-200 mx-1"><div id="p2" class="progress-bar h-full bg-blue-500 w-0"></div></div>
+      <span id="step-label-3" class="step-label px-3 py-1 rounded-full text-gray-400">3. Failure Modes</span>
+      <div class="flex-1 h-0.5 bg-gray-200 mx-1"><div id="p3" class="progress-bar h-full bg-blue-500 w-0"></div></div>
+      <span id="step-label-4" class="step-label px-3 py-1 rounded-full text-gray-400">4. Escalation</span>
+      <div class="flex-1 h-0.5 bg-gray-200 mx-1"><div id="p4" class="progress-bar h-full bg-blue-500 w-0"></div></div>
+      <span id="step-label-5" class="step-label px-3 py-1 rounded-full text-gray-400">5. Known Unknowns</span>
+      <div class="flex-1 h-0.5 bg-gray-200 mx-1"><div id="p5" class="progress-bar h-full bg-blue-500 w-0"></div></div>
+      <span id="step-label-6" class="step-label px-3 py-1 rounded-full text-gray-400">6. Export</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<main id="app-shell" class="max-w-5xl mx-auto px-6 py-8">
+
+  <!-- STEP 1: SECTOR -->
+  <section class="step active" id="step-1">
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+      <h2 class="text-2xl font-bold text-gray-900 mb-2">Select your sector</h2>
+      <p class="text-gray-500 mb-8">Your sector determines the specific AI failure modes, regulatory obligations, and escalation requirements shown in your disclosure.</p>
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+        <button onclick="setSector('finance')" class="sector-btn border-2 border-gray-200 rounded-xl p-5 text-left hover:border-blue-400 transition-all" data-sector="finance">
+          <div class="text-2xl mb-2">🏦</div>
+          <div class="font-semibold text-gray-800">Finance & Banking</div>
+          <div class="text-xs text-gray-500 mt-1">Credit models, fraud detection, AML, trading</div>
+        </button>
+        <button onclick="setSector('insurance')" class="sector-btn border-2 border-gray-200 rounded-xl p-5 text-left hover:border-blue-400 transition-all" data-sector="insurance">
+          <div class="text-2xl mb-2">🛡️</div>
+          <div class="font-semibold text-gray-800">Insurance</div>
+          <div class="text-xs text-gray-500 mt-1">Underwriting, claims, pricing, fraud</div>
+        </button>
+        <button onclick="setSector('health')" class="sector-btn border-2 border-gray-200 rounded-xl p-5 text-left hover:border-blue-400 transition-all" data-sector="health">
+          <div class="text-2xl mb-2">🏥</div>
+          <div class="font-semibold text-gray-800">Health & Life Sciences</div>
+          <div class="text-xs text-gray-500 mt-1">Clinical decision support, diagnostics, NHS</div>
+        </button>
+        <button onclick="setSector('telecoms')" class="sector-btn border-2 border-gray-200 rounded-xl p-5 text-left hover:border-blue-400 transition-all" data-sector="telecoms">
+          <div class="text-2xl mb-2">📡</div>
+          <div class="font-semibold text-gray-800">Telecommunications</div>
+          <div class="text-xs text-gray-500 mt-1">Network management, fraud, customer service</div>
+        </button>
+        <button onclick="setSector('technology')" class="sector-btn border-2 border-gray-200 rounded-xl p-5 text-left hover:border-blue-400 transition-all" data-sector="technology">
+          <div class="text-2xl mb-2">💻</div>
+          <div class="font-semibold text-gray-800">Technology</div>
+          <div class="text-xs text-gray-500 mt-1">AI products, platforms, developer tools</div>
+        </button>
+        <button onclick="setSector('government')" class="sector-btn border-2 border-gray-200 rounded-xl p-5 text-left hover:border-blue-400 transition-all" data-sector="government">
+          <div class="text-2xl mb-2">🏛️</div>
+          <div class="font-semibold text-gray-800">Government / Civil Service</div>
+          <div class="text-xs text-gray-500 mt-1">Public services, benefits, regulation, NHS</div>
+        </button>
+      </div>
+      <div id="sector-note" class="hidden mt-6 p-4 bg-blue-50 border border-blue-100 rounded-xl text-sm text-blue-800"></div>
+      <div class="mt-8 flex justify-end">
+        <button onclick="nextStep(2)" id="step1-next" disabled class="px-6 py-3 bg-blue-700 text-white rounded-lg font-medium disabled:opacity-40 disabled:cursor-not-allowed hover:bg-blue-800 transition-colors">
+          Continue →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2: AI SYSTEMS -->
+  <section class="step" id="step-2">
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-gray-900">Section I — AI Systems in Production</h2>
+          <p class="text-gray-500 mt-1">Declare every AI system currently deployed in production.</p>
+        </div>
+        <span id="sector-badge-2" class="text-xs font-semibold px-3 py-1 bg-blue-100 text-blue-700 rounded-full"></span>
+      </div>
+
+      <!-- Accountability Block -->
+      <div class="mb-8 p-5 bg-amber-50 border border-amber-200 rounded-xl">
+        <h3 class="font-semibold text-amber-900 mb-4">⚖️ Accountability Block — Complete Before Continuing</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <div class="field-label">Signatory Name <span class="required-badge">REQUIRED</span></div>
+            <input id="signatory-name" type="text" placeholder="Full name" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <div class="field-label">Role / Title <span class="required-badge">REQUIRED</span></div>
+            <input id="signatory-role" type="text" placeholder="e.g. Chief Risk Officer" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <div class="field-label">Organisation <span class="required-badge">REQUIRED</span></div>
+            <input id="org-name" type="text" placeholder="Legal entity name" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <div class="field-label">Attestation Date <span class="required-badge">REQUIRED</span></div>
+            <input id="attestation-date" type="date" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div class="md:col-span-2">
+            <div class="field-label">Publication URL <span class="required-badge">REQUIRED</span></div>
+            <div class="field-hint">Where will this disclosure be publicly accessible?</div>
+            <input id="pub-url" type="url" placeholder="https://" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+        </div>
+      </div>
+
+      <!-- AI System Entry -->
+      <h3 class="font-semibold text-gray-700 mb-4">AI System Inventory</h3>
+      <div id="systems-container">
+        <div class="system-entry border border-gray-200 rounded-xl p-5 mb-4 bg-gray-50">
+          <div class="flex items-center justify-between mb-4">
+            <span class="font-semibold text-gray-700 text-sm">System #1</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <div class="field-label">System Name <span class="required-badge">REQUIRED</span></div>
+              <input type="text" placeholder="e.g. Credit Decision Engine" class="sys-name w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <div class="field-label">Type <span class="required-badge">REQUIRED</span></div>
+              <select class="sys-type w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                <option value="">— Select —</option>
+                <option>Predictive model</option>
+                <option>Generative AI (LLM)</option>
+                <option>Automated decision system</option>
+                <option>Recommendation engine</option>
+                <option>Document processing</option>
+                <option>Anomaly / fraud detection</option>
+                <option>Computer vision</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div>
+              <div class="field-label">Vendor / Developer</div>
+              <input type="text" placeholder="Third-party name, or In-house" class="sys-vendor w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <div class="field-label">Volume of decisions influenced</div>
+              <input type="text" placeholder="e.g. ~5,000/day" class="sys-volume w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div class="md:col-span-2">
+              <div class="field-label">What it does <span class="required-badge">REQUIRED</span></div>
+              <div class="field-hint">Plain language — what does this system do and what decisions does it influence?</div>
+              <textarea rows="2" placeholder="e.g. Scores loan applications from 0-1000; scores above 650 receive automatic approval; below 400 automatic decline; 400-650 referred to human underwriter." class="sys-desc w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"></textarea>
+            </div>
+            <div class="md:col-span-2">
+              <div class="field-label">Who is affected</div>
+              <input type="text" placeholder="e.g. Retail banking customers applying for personal loans" class="sys-affected w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div class="md:col-span-2">
+              <div class="field-label">Built or modified by an AI coding agent?</div>
+              <div class="field-hint">If yes, is an ACCM file present in the codebase?</div>
+              <div class="flex gap-4">
+                <label class="flex items-center gap-2 text-sm"><input type="radio" name="sys1-agent" value="no"> No AI agent involvement</label>
+                <label class="flex items-center gap-2 text-sm"><input type="radio" name="sys1-agent" value="yes-accm"> Yes — ACCM present</label>
+                <label class="flex items-center gap-2 text-sm"><input type="radio" name="sys1-agent" value="yes-no-accm"> Yes — no ACCM (remediation needed)</label>
+              </div>
+            </div>
+          </div>
+          <div class="evidence-chip mt-3">📎 Evidence required: Model card or technical documentation; deployment approval record</div>
+        </div>
+      </div>
+      <button onclick="addSystem()" class="mt-2 text-sm text-blue-600 hover:text-blue-800 font-medium">+ Add another AI system</button>
+
+      <div class="mt-8 flex justify-between">
+        <button onclick="nextStep(1)" class="px-5 py-2.5 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50">← Back</button>
+        <button onclick="nextStep(3)" class="px-6 py-3 bg-blue-700 text-white rounded-lg font-medium hover:bg-blue-800 transition-colors">Continue →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3: FAILURE MODES -->
+  <section class="step" id="step-3">
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-gray-900">Section II — Failure Modes Monitored</h2>
+          <p class="text-gray-500 mt-1">For each failure mode, state whether it is monitored and what the current status is.</p>
+        </div>
+        <span id="sector-badge-3" class="text-xs font-semibold px-3 py-1 bg-blue-100 text-blue-700 rounded-full"></span>
+      </div>
+
+      <div class="mb-4 p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700">
+        ⚠️ All rows are required. If a failure mode is not monitored, state that explicitly — do not leave rows blank.
+      </div>
+
+      <div id="failure-modes-container" class="space-y-4">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+      <div class="mt-8 flex justify-between">
+        <button onclick="nextStep(2)" class="px-5 py-2.5 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50">← Back</button>
+        <button onclick="nextStep(4)" class="px-6 py-3 bg-blue-700 text-white rounded-lg font-medium hover:bg-blue-800 transition-colors">Continue →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 4: ESCALATION -->
+  <section class="step" id="step-4">
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+      <h2 class="text-2xl font-bold text-gray-900 mb-2">Section III — Human Escalation Path</h2>
+      <p class="text-gray-500 mb-6">For each tier, name the responsible role (not an individual — roles survive personnel changes).</p>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="bg-gray-50">
+              <th class="text-left p-3 border border-gray-200 font-semibold text-gray-700 w-24">Tier</th>
+              <th class="text-left p-3 border border-gray-200 font-semibold text-gray-700">Trigger</th>
+              <th class="text-left p-3 border border-gray-200 font-semibold text-gray-700">Responsible Role</th>
+              <th class="text-left p-3 border border-gray-200 font-semibold text-gray-700 w-32">Response Time</th>
+            </tr>
+          </thead>
+          <tbody id="escalation-table">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-6">
+        <div class="field-label">Out-of-hours protocol <span class="required-badge">REQUIRED</span></div>
+        <div class="field-hint">Who holds on-call responsibility? What is the contact method outside business hours?</div>
+        <textarea id="out-of-hours" rows="3" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="e.g. On-call AI Risk Analyst holds the pager from 17:30–09:00 weekdays and all day weekends. Contact via [method]. Maximum response time: 2 hours."></textarea>
+        <div class="evidence-chip mt-2">📎 Evidence required: Escalation procedure document; on-call rota; contact list (not personal mobile numbers in public disclosure)</div>
+      </div>
+
+      <div class="mt-8 flex justify-between">
+        <button onclick="nextStep(3)" class="px-5 py-2.5 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50">← Back</button>
+        <button onclick="nextStep(5)" class="px-6 py-3 bg-blue-700 text-white rounded-lg font-medium hover:bg-blue-800 transition-colors">Continue →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 5: KNOWN UNKNOWNS -->
+  <section class="step" id="step-5">
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+      <h2 class="text-2xl font-bold text-gray-900 mb-2">Section IV — Known Unknowns</h2>
+      <div class="mb-6 p-4 bg-blue-50 border border-blue-100 rounded-xl text-sm text-blue-800">
+        <strong>This section is mandatory and must not be shortened to appear reassuring.</strong>
+        An organisation that claims no known unknowns is not demonstrating maturity — it is demonstrating a lack of reflection. This is the section that separates a genuine disclosure from a PR document.
+      </div>
+
+      <div class="space-y-6">
+        <div>
+          <div class="field-label">Monitoring gaps <span class="required-badge">REQUIRED</span></div>
+          <div class="field-hint">List any AI failure modes that are not currently monitored, and why.</div>
+          <textarea id="monitoring-gaps" rows="3" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="e.g. Our fraud detection model (AI-002) does not have automated demographic bias monitoring. We currently rely on quarterly manual audit. An automated tool is in procurement — target Q1 next year."></textarea>
+        </div>
+
+        <div>
+          <div class="field-label">Third-party opacity <span class="required-badge">REQUIRED</span></div>
+          <div class="field-hint">List any AI components where you depend on a vendor but cannot inspect the model, training data, or monitoring.</div>
+          <textarea id="third-party-opacity" rows="3" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="e.g. We use [Vendor]'s API for [purpose]. We cannot inspect the underlying model weights or training data composition. We monitor outputs but cannot audit the model directly. We have contractual audit rights — last exercised: [date]."></textarea>
+        </div>
+
+        <div>
+          <div class="field-label">AI codebase transparency <span class="required-badge">REQUIRED</span></div>
+          <div class="field-hint">How many of your AI-touched codebases have an ACCM file documenting what the AI built?</div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <div class="text-xs text-gray-600 mb-1">Codebases with AI contributions</div>
+              <input id="codebases-total" type="text" placeholder="e.g. 7" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <div class="text-xs text-gray-600 mb-1">With ACCM file present</div>
+              <input id="codebases-accm" type="text" placeholder="e.g. 3" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <div class="text-xs text-gray-600 mb-1">Target date for 100% coverage</div>
+              <input id="accm-target" type="text" placeholder="e.g. Q2 2027" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="field-label">Signatory's personal statement on limits <span class="required-badge">REQUIRED</span></div>
+          <div class="field-hint">Write 2-4 sentences — personally — describing the most significant limitation of this disclosure. What are you most uncertain about? This is the most important paragraph in the document.</div>
+          <textarea id="signatory-limits" rows="4" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="Write this yourself. It should be honest, specific, and in your own words. Example: 'The most significant gap in this disclosure is that we do not yet have a full inventory of AI components embedded in legacy systems acquired through mergers before 2022. We estimate there may be [X] such systems. We are conducting an audit, expected to complete by [date], which will inform the next version of this disclosure.'"></textarea>
+        </div>
+      </div>
+
+      <div class="mt-8 flex justify-between">
+        <button onclick="nextStep(4)" class="px-5 py-2.5 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50">← Back</button>
+        <button onclick="generateDisclosure()" class="px-6 py-3 bg-green-700 text-white rounded-lg font-semibold hover:bg-green-800 transition-colors">
+          ✓ Generate Disclosure
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 6: OUTPUT -->
+  <section class="step" id="step-6">
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 no-print">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-gray-900">Your AI Risk Disclosure</h2>
+          <p class="text-gray-500 mt-1">Review, copy, or print your completed disclosure below.</p>
+        </div>
+        <div class="flex gap-3">
+          <button onclick="window.print()" class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50">🖨️ Print / PDF</button>
+          <button onclick="copyDisclosure()" class="px-4 py-2 bg-blue-700 text-white rounded-lg text-sm font-medium hover:bg-blue-800">📋 Copy Text</button>
+        </div>
+      </div>
+      <div class="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800">
+        <strong>Before publishing:</strong> This is a draft. Review every field. Ensure the signatory has personally read and approved the Known Unknowns section. Replace any placeholder text. Date and sign the final version.
+      </div>
+    </div>
+
+    <!-- The actual disclosure output -->
+    <div id="disclosure-output" class="mt-6 bg-white rounded-2xl shadow-sm border border-gray-200 p-10 font-mono text-sm leading-relaxed">
+      <!-- Generated by JS -->
+    </div>
+
+    <div class="mt-6 flex gap-4 no-print">
+      <button onclick="nextStep(5)" class="px-5 py-2.5 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50">← Edit</button>
+      <a href="https://github.com/SamsonOluwaseun/ai_governance_framework" target="_blank"
+         class="px-5 py-2.5 bg-gray-800 text-white rounded-lg text-sm font-medium hover:bg-gray-900">
+        ⭐ Star the project on GitHub
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="max-w-5xl mx-auto px-6 pb-12 mt-4 no-print">
+  <div class="border-t border-gray-200 pt-6 text-center text-xs text-gray-400">
+    <p>ai-governance-disclosure · MIT · No data leaves your browser · No accounts required</p>
+    <p class="mt-1">This tool does not constitute legal compliance. It is a starting point for organisations that want to lead on AI transparency.</p>
+    <p class="mt-1">
+      <a href="https://github.com/SamsonOluwaseun/ai_governance_framework" class="text-blue-500 hover:underline">GitHub</a> ·
+      <a href="https://github.com/SamsonOluwaseun/ai_governance_framework/blob/main/framework/UNIVERSAL_TEMPLATE.md" class="text-blue-500 hover:underline">Full Template</a> ·
+      <a href="https://github.com/SamsonOluwaseun/ai_governance_framework/blob/main/accm/SPEC.md" class="text-blue-500 hover:underline">ACCM Spec</a> ·
+      <a href="https://github.com/SamsonOluwaseun/ai_governance_framework/blob/main/CONTRIBUTING.md" class="text-blue-500 hover:underline">Contribute</a>
+    </p>
+  </div>
+</footer>
+
+<script>
+// ── STATE ─────────────────────────────────────────────────────
+const state = {
+  sector: null,
+  step: 1
+};
+
+const SECTOR_DATA = {
+  finance: {
+    label: "Finance & Banking",
+    note: "Your disclosure will include: credit model bias monitoring, AML false negative rates, Consumer Duty outcome testing, SMCR accountability mapping, and FCA/PRA notification obligations.",
+    regulator: "FCA / PRA",
+    failureModes: [
+      { id: "fm-accuracy", name: "Model accuracy degradation", hint: "Performance drift over time" },
+      { id: "fm-bias", name: "Demographic bias in credit/underwriting decisions", hint: "Protected characteristic differential impact" },
+      { id: "fm-aml", name: "AML/fraud false negative rate", hint: "Transactions that should have been flagged" },
+      { id: "fm-data-drift", name: "Data drift", hint: "Input distribution changes over time" },
+      { id: "fm-vendor", name: "Third-party credit bureau data failure", hint: "Experian, Equifax, TransUnion quality issues" },
+      { id: "fm-explainability", name: "Explainability failure", hint: "Cannot explain adverse decision to customer" },
+      { id: "fm-consumer-duty", name: "Consumer Duty outcome failure", hint: "AI producing poor outcomes at scale" },
+      { id: "fm-reg-reporting", name: "Regulatory reporting model error", hint: "COREP, FINREP, or PRA submission affected" },
+    ],
+    escalation: [
+      { tier: "1 — Operational", trigger: "Anomaly detected within threshold", role: "Model Owner / Quant Analyst", time: "1 hour" },
+      { tier: "2 — Risk", trigger: "Threshold breach; pattern emerging", role: "Head of Model Risk / CRO", time: "4 hours" },
+      { tier: "3 — Executive", trigger: "Customer harm; regulatory exposure", role: "CRO + CCO + CEO", time: "Same day" },
+      { tier: "4 — Regulatory", trigger: "FCA/PRA notification required", role: "CCO + Legal + Board ARAC", time: "Per regulatory timeline" },
+    ]
+  },
+  insurance: {
+    label: "Insurance",
+    note: "Your disclosure will include: underwriting model fairness, claims fraud detection, pricing model accuracy, and EIOPA/FCA compliance obligations.",
+    regulator: "FCA / EIOPA",
+    failureModes: [
+      { id: "fm-accuracy", name: "Underwriting model accuracy degradation", hint: "Pricing or risk assessment drift" },
+      { id: "fm-bias", name: "Protected characteristic discrimination in pricing", hint: "Age, gender, disability differential impact" },
+      { id: "fm-fraud", name: "Claims fraud detection false negative/positive rate", hint: "Missed fraud or wrongful declines" },
+      { id: "fm-data-drift", name: "Data drift in claims patterns", hint: "Post-event (pandemic, climate) distribution shift" },
+      { id: "fm-vendor", name: "Third-party data feed failure", hint: "Telematics, weather, credit data quality" },
+      { id: "fm-explainability", name: "Inability to explain premium or decline to policyholder", hint: "Consumer duty / ICO obligation" },
+      { id: "fm-systemic", name: "Correlated pricing failure across book", hint: "Entire portfolio mispriced in same direction" },
+      { id: "fm-adverse", name: "Adverse claims experience vs model prediction", hint: "Actual claims vs modelled claims divergence" },
+    ],
+    escalation: [
+      { tier: "1 — Operational", trigger: "Model anomaly detected", role: "Actuarial / Pricing Analyst", time: "2 hours" },
+      { tier: "2 — Risk", trigger: "Threshold breach; claims pattern emerging", role: "Chief Actuary / Head of Risk", time: "4 hours" },
+      { tier: "3 — Executive", trigger: "Policyholder harm; FCA attention", role: "CEO + Chief Actuary + CCO", time: "Same day" },
+      { tier: "4 — Regulatory", trigger: "FCA notification required; EIOPA reporting", role: "CCO + Legal", time: "Per regulatory timeline" },
+    ]
+  },
+  health: {
+    label: "Health & Life Sciences",
+    note: "Your disclosure will include: clinical AI safety monitoring, patient equity analysis, MHRA AIaMD obligations, NHS DSPT requirements, and Caldicott Guardian accountability.",
+    regulator: "MHRA / CQC / NHS England",
+    failureModes: [
+      { id: "fm-sensitivity", name: "Clinical sensitivity / false negative rate", hint: "Missed diagnoses or conditions" },
+      { id: "fm-specificity", name: "False positive rate causing unnecessary intervention", hint: "Over-treatment, patient distress" },
+      { id: "fm-equity", name: "Health equity failure — differential performance by demographic", hint: "Ethnicity, age, deprivation-related gaps" },
+      { id: "fm-nhs-number", name: "NHS Number linkage failure", hint: "AI acting on wrong patient record" },
+      { id: "fm-drift", name: "Model degradation on new disease patterns", hint: "Post-COVID, new variants, seasonal shifts" },
+      { id: "fm-automation-bias", name: "Automation bias — clinician over-relying on AI", hint: "Override rate suspiciously low" },
+      { id: "fm-data-drift", name: "Data drift from NHS coding changes", hint: "ICD-10 → ICD-11; SNOMED updates" },
+      { id: "fm-patient-safety", name: "Patient safety incident attributable to AI", hint: "Datix-reportable incidents" },
+    ],
+    escalation: [
+      { tier: "1 — Clinical", trigger: "Clinical flag from AI system", role: "Duty Clinician / On-call", time: "15 minutes" },
+      { tier: "2 — Governance", trigger: "Pattern of failures; threshold breach", role: "Caldicott Guardian / CCIO", time: "4 hours" },
+      { tier: "3 — Executive", trigger: "Patient harm confirmed", role: "Medical Director / CEO", time: "Same day" },
+      { tier: "4 — Regulatory", trigger: "MHRA MIR required; CQC notification", role: "CCO + Legal + Board", time: "Per regulatory timeline" },
+    ]
+  },
+  telecoms: {
+    label: "Telecommunications",
+    note: "Your disclosure will include: network AI resilience, fraud detection models, customer service AI accuracy, and Ofcom / NIS2 obligations.",
+    regulator: "Ofcom / ICO",
+    failureModes: [
+      { id: "fm-network", name: "Network management AI causing outage or degradation", hint: "Automated routing/optimisation failure" },
+      { id: "fm-fraud", name: "Telecom fraud detection false negatives", hint: "SIM swap, bypass, account takeover missed" },
+      { id: "fm-customer", name: "Customer service AI providing harmful advice", hint: "Incorrect tariff, contract, or technical guidance" },
+      { id: "fm-bias", name: "Demographic bias in credit or service decisions", hint: "Geographic, socioeconomic discrimination" },
+      { id: "fm-data-drift", name: "Traffic pattern drift affecting network AI", hint: "5G migration, remote work shifts" },
+      { id: "fm-third-party", name: "Vendor AI failure in network infrastructure", hint: "Ericsson, Nokia, Huawei AI components" },
+      { id: "fm-critical", name: "Failure in AI managing critical national infrastructure", hint: "Emergency services, backbone capacity" },
+      { id: "fm-cascade", name: "Cascade failure — AI optimisation loop causing instability", hint: "Reinforcement learning runaway" },
+    ],
+    escalation: [
+      { tier: "1 — NOC", trigger: "Network anomaly / AI alert", role: "Network Operations Centre", time: "Immediate" },
+      { tier: "2 — Risk", trigger: "Service impact confirmed", role: "Head of Network Risk / CISO", time: "30 minutes" },
+      { tier: "3 — Executive", trigger: "Customer impact at scale; regulatory risk", role: "CTO + CEO", time: "1 hour" },
+      { tier: "4 — Regulatory", trigger: "Ofcom / NIS2 notification required", role: "CCO + Legal", time: "Per Ofcom timeline" },
+    ]
+  },
+  technology: {
+    label: "Technology",
+    note: "Your disclosure will include: AI product safety, algorithmic bias in platform decisions, developer tool governance, EU AI Act high-risk classification, and ACCM compliance for AI-developed code.",
+    regulator: "ICO / EU AI Act Notified Body",
+    failureModes: [
+      { id: "fm-accuracy", name: "Model accuracy / performance regression", hint: "A/B test and eval score monitoring" },
+      { id: "fm-bias", name: "Algorithmic bias in platform decisions", hint: "Content moderation, ranking, recommendation" },
+      { id: "fm-hallucination", name: "LLM hallucination / confabulation rate", hint: "For generative AI products" },
+      { id: "fm-prompt", name: "Prompt injection / adversarial input", hint: "Jailbreaks, system prompt extraction" },
+      { id: "fm-data-leak", name: "Training data leakage in model outputs", hint: "PII or IP reproduced in completions" },
+      { id: "fm-third-party", name: "Third-party model API failure", hint: "Upstream provider outage / quality regression" },
+      { id: "fm-agentic", name: "Agentic AI taking unintended real-world actions", hint: "Tool use, code execution, external API calls" },
+      { id: "fm-accm", name: "AI-modified production code without ACCM documentation", hint: "Architectural context loss from AI agents" },
+    ],
+    escalation: [
+      { tier: "1 — On-call Eng", trigger: "Model alert / eval regression", role: "On-call ML Engineer", time: "30 minutes" },
+      { tier: "2 — Risk", trigger: "User harm pattern; trust & safety escalation", role: "Head of AI Safety / CISO", time: "2 hours" },
+      { tier: "3 — Executive", trigger: "Regulatory exposure; media risk", role: "CTO + CPO + CEO", time: "Same day" },
+      { tier: "4 — Regulatory", trigger: "ICO / EU AI Act notification required", role: "CCO + Legal + DPO", time: "Per regulatory timeline" },
+    ]
+  },
+  government: {
+    label: "Government / Civil Service",
+    note: "Your disclosure will include: public sector AI in decision-making, citizen rights to explanation and appeal, parliamentary accountability, FOI considerations, ACCM requirements for civil service codebases, and the 'preserve the future' principle.",
+    regulator: "ICO / EHRC / NAO / Parliamentary scrutiny",
+    failureModes: [
+      { id: "fm-discrimination", name: "Unlawful discrimination in public decision-making", hint: "Equality Act 2010 s.149 PSED failure" },
+      { id: "fm-due-process", name: "Due process failure — automated decision without required human review", hint: "Benefit, immigration, enforcement decisions" },
+      { id: "fm-error-scale", name: "Algorithmic error applied at scale to citizens", hint: "Batch incorrect decisions before detection" },
+      { id: "fm-bias", name: "Demographic bias affecting marginalised communities", hint: "Ethnicity, disability, income-related gaps" },
+      { id: "fm-transparency", name: "AI decision-making not disclosed to affected citizen", hint: "Right to explanation not met" },
+      { id: "fm-vendor-lock", name: "Vendor lock-in creating service continuity risk", hint: "Single vendor dependency in critical service" },
+      { id: "fm-accm", name: "AI-modified government code without ACCM documentation", hint: "Context loss in civil service systems" },
+      { id: "fm-cascade", name: "Cascade failure across shared government AI infrastructure", hint: "Multiple services failing simultaneously" },
+    ],
+    escalation: [
+      { tier: "1 — Operational", trigger: "System anomaly / citizen complaint pattern", role: "System Owner / Digital Team", time: "1 hour" },
+      { tier: "2 — Governance", trigger: "Threshold breach; potential citizen harm", role: "CDO / Head of AI", time: "4 hours" },
+      { tier: "3 — Executive", trigger: "Citizen harm confirmed; media risk", role: "Permanent Secretary / CEO", time: "Same day" },
+      { tier: "4 — Minister", trigger: "Constitutional / policy implications", role: "Secretary of State (via PS)", time: "As soon as practicable" },
+      { tier: "5 — External Oversight", trigger: "ICO / EHRC / NAO referral required", role: "Legal + Compliance + Accounting Officer", time: "Per external timeline" },
+    ]
+  }
+};
+
+// ── NAVIGATION ────────────────────────────────────────────────
+function nextStep(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('step-' + n).classList.add('active');
+  state.step = n;
+  updateProgress(n);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateProgress(n) {
+  for (let i = 1; i <= 6; i++) {
+    const lbl = document.getElementById('step-label-' + i);
+    const pbar = document.getElementById('p' + i);
+    if (lbl) {
+      if (i < n) {
+        lbl.className = 'step-label px-3 py-1 rounded-full bg-green-100 text-green-700';
+      } else if (i === n) {
+        lbl.className = 'step-label px-3 py-1 rounded-full bg-blue-100 text-blue-700';
+      } else {
+        lbl.className = 'step-label px-3 py-1 rounded-full text-gray-400';
+      }
+    }
+    if (pbar) pbar.style.width = i < n ? '100%' : '0%';
+  }
+}
+
+// ── SECTOR SELECTION ─────────────────────────────────────────
+function setSector(s) {
+  state.sector = s;
+  document.querySelectorAll('.sector-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-sector="${s}"]`).classList.add('active');
+  const note = document.getElementById('sector-note');
+  note.textContent = SECTOR_DATA[s].note;
+  note.classList.remove('hidden');
+  document.getElementById('step1-next').disabled = false;
+  // Pre-populate sector badges
+  ['2','3'].forEach(n => {
+    const el = document.getElementById('sector-badge-' + n);
+    if (el) el.textContent = SECTOR_DATA[s].label;
+  });
+  renderFailureModes();
+  renderEscalationTable();
+}
+
+// ── FAILURE MODES ─────────────────────────────────────────────
+function renderFailureModes() {
+  if (!state.sector) return;
+  const container = document.getElementById('failure-modes-container');
+  const modes = SECTOR_DATA[state.sector].failureModes;
+  container.innerHTML = modes.map((m, i) => `
+    <div class="border border-gray-200 rounded-xl p-4">
+      <div class="flex items-start justify-between mb-3">
+        <div>
+          <div class="font-semibold text-gray-800 text-sm">${m.name}</div>
+          <div class="text-xs text-gray-500 mt-0.5">${m.hint}</div>
+        </div>
+        <select id="${m.id}-status" class="border border-gray-300 rounded-lg px-2 py-1 text-xs ml-4 flex-shrink-0">
+          <option value="">— Status —</option>
+          <option value="✅ Actively monitored">✅ Actively monitored</option>
+          <option value="⚠️ Partially monitored">⚠️ Partially monitored</option>
+          <option value="❌ Not yet monitored">❌ Not yet monitored</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div>
+          <div class="text-xs text-gray-600 mb-1">Monitoring mechanism</div>
+          <input id="${m.id}-mechanism" type="text" placeholder="How is this monitored?" class="w-full border border-gray-300 rounded-lg px-2 py-1.5 text-xs" />
+        </div>
+        <div>
+          <div class="text-xs text-gray-600 mb-1">Current metric / last result</div>
+          <input id="${m.id}-metric" type="text" placeholder="e.g. AUC: 0.84; last check: Aug 2026" class="w-full border border-gray-300 rounded-lg px-2 py-1.5 text-xs" />
+        </div>
+        <div>
+          <div class="text-xs text-gray-600 mb-1">Alert threshold</div>
+          <input id="${m.id}-threshold" type="text" placeholder="e.g. Alert if drops below 0.78" class="w-full border border-gray-300 rounded-lg px-2 py-1.5 text-xs" />
+        </div>
+        <div>
+          <div class="text-xs text-gray-600 mb-1">Action if threshold breached</div>
+          <input id="${m.id}-action" type="text" placeholder="e.g. Escalate to model owner; suspend if critical" class="w-full border border-gray-300 rounded-lg px-2 py-1.5 text-xs" />
+        </div>
+      </div>
+      <div class="evidence-chip mt-2">📎 Evidence required: Monitoring logs or dashboard screenshots dated within last 3 months</div>
+    </div>
+  `).join('');
+}
+
+// ── ESCALATION TABLE ──────────────────────────────────────────
+function renderEscalationTable() {
+  if (!state.sector) return;
+  const tbody = document.getElementById('escalation-table');
+  const tiers = SECTOR_DATA[state.sector].escalation;
+  tbody.innerHTML = tiers.map(t => `
+    <tr>
+      <td class="p-3 border border-gray-200 font-medium text-blue-700 text-xs align-top">${t.tier}</td>
+      <td class="p-3 border border-gray-200 text-xs align-top text-gray-600">${t.trigger}</td>
+      <td class="p-3 border border-gray-200 align-top">
+        <input type="text" value="${t.role}" placeholder="${t.role}" class="w-full text-xs border border-gray-200 rounded px-2 py-1" />
+      </td>
+      <td class="p-3 border border-gray-200 align-top">
+        <input type="text" value="${t.time}" class="w-full text-xs border border-gray-200 rounded px-2 py-1" />
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ── ADD SYSTEM ────────────────────────────────────────────────
+let systemCount = 1;
+function addSystem() {
+  systemCount++;
+  const container = document.getElementById('systems-container');
+  const div = document.createElement('div');
+  div.className = 'system-entry border border-gray-200 rounded-xl p-5 mb-4 bg-gray-50';
+  div.innerHTML = `
+    <div class="flex items-center justify-between mb-4">
+      <span class="font-semibold text-gray-700 text-sm">System #${systemCount}</span>
+      <button onclick="this.closest('.system-entry').remove()" class="text-red-400 hover:text-red-600 text-xs">✕ Remove</button>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <div class="field-label">System Name</div>
+        <input type="text" placeholder="e.g. Fraud Detection Model" class="sys-name w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <div class="field-label">Type</div>
+        <select class="sys-type w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+          <option value="">— Select —</option>
+          <option>Predictive model</option><option>Generative AI (LLM)</option>
+          <option>Automated decision system</option><option>Recommendation engine</option>
+          <option>Document processing</option><option>Anomaly / fraud detection</option>
+          <option>Computer vision</option><option>Other</option>
+        </select>
+      </div>
+      <div>
+        <div class="field-label">Vendor / Developer</div>
+        <input type="text" placeholder="Third-party or In-house" class="sys-vendor w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <div class="field-label">Volume of decisions influenced</div>
+        <input type="text" placeholder="e.g. ~2,000/day" class="sys-volume w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <div class="md:col-span-2">
+        <div class="field-label">What it does</div>
+        <textarea rows="2" class="sys-desc w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="Plain language description of what this AI does and what decisions it influences"></textarea>
+      </div>
+    </div>
+  `;
+  container.appendChild(div);
+}
+
+// ── GENERATE DISCLOSURE ───────────────────────────────────────
+function generateDisclosure() {
+  const sd = SECTOR_DATA[state.sector];
+  const sigName = document.getElementById('signatory-name').value || '[NAME REQUIRED]';
+  const sigRole = document.getElementById('signatory-role').value || '[ROLE REQUIRED]';
+  const orgName = document.getElementById('org-name').value || '[ORGANISATION REQUIRED]';
+  const attDate = document.getElementById('attestation-date').value || '[DATE REQUIRED]';
+  const pubUrl = document.getElementById('pub-url').value || '[URL REQUIRED]';
+
+  // Collect systems
+  const systems = Array.from(document.querySelectorAll('.system-entry')).map((el, i) => {
+    return {
+      name: el.querySelector('.sys-name')?.value || `System ${i+1}`,
+      type: el.querySelector('.sys-type')?.value || 'Not specified',
+      vendor: el.querySelector('.sys-vendor')?.value || 'Not specified',
+      volume: el.querySelector('.sys-volume')?.value || 'Not specified',
+      desc: el.querySelector('.sys-desc')?.value || 'Not specified',
+    };
+  });
+
+  // Collect failure modes
+  const fmRows = sd.failureModes.map(m => {
+    const status = document.getElementById(m.id + '-status')?.value || '— Not completed —';
+    const mechanism = document.getElementById(m.id + '-mechanism')?.value || 'Not specified';
+    const metric = document.getElementById(m.id + '-metric')?.value || 'Not specified';
+    const threshold = document.getElementById(m.id + '-threshold')?.value || 'Not specified';
+    const action = document.getElementById(m.id + '-action')?.value || 'Not specified';
+    return { name: m.name, status, mechanism, metric, threshold, action };
+  });
+
+  // Collect escalation
+  const escRows = Array.from(document.querySelectorAll('#escalation-table tr')).map((tr, i) => {
+    const tier = sd.escalation[i]?.tier || '';
+    const trigger = sd.escalation[i]?.trigger || '';
+    const inputs = tr.querySelectorAll('input');
+    const role = inputs[0]?.value || '';
+    const time = inputs[1]?.value || '';
+    return { tier, trigger, role, time };
+  });
+
+  const ooh = document.getElementById('out-of-hours').value || 'Not specified';
+  const gaps = document.getElementById('monitoring-gaps').value || 'Not specified';
+  const opacity = document.getElementById('third-party-opacity').value || 'Not specified';
+  const codebasesTotal = document.getElementById('codebases-total').value || 'Not assessed';
+  const codebasesAccm = document.getElementById('codebases-accm').value || 'Not assessed';
+  const accmTarget = document.getElementById('accm-target').value || 'Not specified';
+  const limits = document.getElementById('signatory-limits').value || '[REQUIRED — must be completed personally by signatory]';
+
+  const nextReview = new Date();
+  nextReview.setFullYear(nextReview.getFullYear() + 1);
+
+  const output = `
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+AI RISK DISCLOSURE STATEMENT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Organisation: ${orgName}
+Sector:       ${sd.label}
+Regulator(s): ${sd.regulator}
+Version:      1.0 — Draft (review before publishing)
+Produced:     ${new Date().toLocaleDateString('en-GB', {day:'numeric',month:'long',year:'numeric'})}
+Framework:    ai-governance-disclosure ARDF v0.1
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ACCOUNTABILITY BLOCK
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Signatory:          ${sigName}
+Role:               ${sigRole}
+Organisation:       ${orgName}
+Date of Attestation:${attDate}
+Next Review Date:   ${nextReview.toLocaleDateString('en-GB', {day:'numeric',month:'long',year:'numeric'})}
+Publication URL:    ${pubUrl}
+
+Signatory Statement:
+I attest that to the best of my knowledge, the information contained
+in this AI Risk Disclosure Statement is accurate and complete as of
+the date of attestation. I accept personal accountability for the
+accuracy of this statement.
+
+Signed: _________________________ Date: _____________
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION I — AI SYSTEMS IN PRODUCTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+${systems.map((s, i) => `System AI-${String(i+1).padStart(3,'0')}
+  Name:     ${s.name}
+  Type:     ${s.type}
+  Vendor:   ${s.vendor}
+  Volume:   ${s.volume}
+  
+  What it does:
+  ${s.desc}
+`).join('\n')}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION II — FAILURE MODES ACTIVELY MONITORED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+${fmRows.map(f => `◆ ${f.name}
+  Status:    ${f.status}
+  Mechanism: ${f.mechanism}
+  Metric:    ${f.metric}
+  Threshold: ${f.threshold}
+  If breached: ${f.action}
+`).join('\n')}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION III — HUMAN ESCALATION PATH
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+${escRows.map(e => `Tier ${e.tier}
+  Trigger:          ${e.trigger}
+  Responsible Role: ${e.role}
+  Response Time:    ${e.time}
+`).join('\n')}
+Out-of-hours protocol:
+${ooh}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION IV — KNOWN UNKNOWNS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Monitoring Gaps:
+${gaps}
+
+Third-Party Opacity:
+${opacity}
+
+AI Codebase Transparency:
+  Codebases with AI contributions:  ${codebasesTotal}
+  With ACCM file present:           ${codebasesAccm}
+  Target date for 100% coverage:    ${accmTarget}
+
+Signatory's Personal Statement on Limits:
+${limits}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DOCUMENT CONTROL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Framework:      ai-governance-disclosure ARDF v0.1
+Sector:         ${sd.label}
+Produced using: https://github.com/SamsonOluwaseun/ai_governance_framework
+Licence:        MIT — fork, adapt, and publish
+
+This disclosure was produced using the ai-governance-disclosure
+open-source framework. The framework is not affiliated with any
+regulator and does not constitute legal compliance.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`;
+
+  document.getElementById('disclosure-output').innerHTML = `<pre class="whitespace-pre-wrap text-xs font-mono leading-relaxed">${output.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</pre>`;
+  nextStep(6);
+}
+
+function copyDisclosure() {
+  const text = document.querySelector('#disclosure-output pre').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    alert('Disclosure copied to clipboard.');
+  });
+}
+</script>
+</body>
+</html>

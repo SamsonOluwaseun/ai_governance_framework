@@ -1,0 +1,164 @@
+{
+  "$schema": "https://ai-governance-disclosure.org/accm/v1.0/schema.json",
+  "accm_version": "1.0",
+  "manifest_date": "2026-08-16",
+  "manifest_author": {
+    "name": "SamsonOluwaseun",
+    "role": "Maintainer",
+    "contact": "github.com/SamsonOluwaseun"
+  },
+
+  "project": {
+    "name": "ai-governance-disclosure",
+    "description": "Open-source AI Risk Disclosure Framework. Two components: ARDF (4-section disclosure templates for 6 industry sectors) and ACCM (AI Codebase Context Manifest standard for AI-developed codebases). Documentation-first project with one interactive HTML tool.",
+    "primary_language": "Markdown, HTML, JSON",
+    "deployment_environment": "GitHub Pages (docs/index.html). No backend. No database.",
+    "criticality": "MEDIUM",
+    "criticality_reason": "This project is a governance framework, not operational software. However, organisations may rely on it for regulatory compliance contexts, so inaccurate or misleading content carries real consequences."
+  },
+
+  "ai_systems_used": [
+    {
+      "system": "Claude Sonnet 4.6",
+      "provider": "Anthropic",
+      "version_or_date": "August 2026",
+      "role": "Primary author of all framework content, templates, specifications, and the interactive HTML tool. The human provided all directional decisions, requirements, and review.",
+      "scope": "All files in the repository",
+      "human_reviewed_percentage": "100 — every file was reviewed and approved by the human author before publication"
+    }
+  ],
+
+  "architectural_decisions": [
+    {
+      "decision": "Plain Markdown files, not a CMS or database, for all templates",
+      "rationale": "Markdown files are diffable, forkable, human-readable without tooling, and renderable natively on GitHub. Introducing a CMS would add infrastructure requirements that prevent adoption in restricted environments (government, NHS).",
+      "ai_suggested": true,
+      "human_approved_by": "SamsonOluwaseun",
+      "must_not_change_without_review": true,
+      "change_review_reason": "Moving to a CMS or database would break the core value proposition of zero-infrastructure adoption."
+    },
+    {
+      "decision": "Single self-contained HTML file for the interactive disclosure builder",
+      "rationale": "docs/index.html must work as a GitHub Pages deployment, as a local file, and in internet-restricted environments. No npm, no bundler, no mandatory external dependencies.",
+      "ai_suggested": true,
+      "human_approved_by": "SamsonOluwaseun",
+      "must_not_change_without_review": true,
+      "change_review_reason": "Government and NHS environments may not allow CDN dependencies. The self-contained requirement is a safety constraint, not a preference."
+    },
+    {
+      "decision": "Four disclosure sections, not three",
+      "rationale": "The original brief had three sections. Section 4 (Known Unknowns) was added because a disclosure without acknowledged limitations is a marketing document, not a governance commitment. This mirrors the forward-looking risk factor requirement in financial disclosures.",
+      "ai_suggested": true,
+      "human_approved_by": "SamsonOluwaseun",
+      "must_not_change_without_review": true,
+      "change_review_reason": "Removing Section 4 would undermine the intellectual integrity of the entire framework."
+    },
+    {
+      "decision": "Accountability block with named human signatory is mandatory, not optional",
+      "rationale": "A disclosure signed by nobody is not a disclosure. The human signatory requirement is the mechanism that separates this framework from a checkbox exercise.",
+      "ai_suggested": false,
+      "human_approved_by": "SamsonOluwaseun",
+      "must_not_change_without_review": true,
+      "change_review_reason": "Making the accountability block optional would defeat the purpose of the framework."
+    },
+    {
+      "decision": "Six industry sectors in v1.0: Finance, Insurance, Health, Telecoms, Technology, Public Sector",
+      "rationale": "These sectors cover the majority of consequential AI deployments affecting citizens directly, and map to the sectors named in the Dimon alliance and EU AI Act high-risk categories.",
+      "ai_suggested": false,
+      "human_approved_by": "SamsonOluwaseun",
+      "must_not_change_without_review": false,
+      "change_review_reason": "New sectors can be added via community RFC process — no veto, but must follow the same template structure."
+    }
+  ],
+
+  "human_review_log": [
+    {
+      "date": "2026-08-16",
+      "reviewer": "SamsonOluwaseun (Maintainer)",
+      "scope": "Full repository — all templates, specifications, framework documents, interactive tool, and supporting files",
+      "outcome": "Approved",
+      "notes": "Initial v1.0 release. All content reviewed against requirements specified in design conversation. ACCM spec reviewed for internal consistency. Interactive HTML tool tested in browser."
+    },
+    {
+      "date": "2026-08-16",
+      "reviewer": "SamsonOluwaseun (Maintainer)",
+      "scope": "Repository-wide reorganisation ahead of public GitHub publication",
+      "outcome": "Approved",
+      "notes": "Flat file layout moved into framework/, accm/, templates/<sector>/, docs/, .github/ISSUE_TEMPLATE/ to match the structure already described in README.md and IMPLEMENTER.md. Added LICENSE, CODE_OF_CONDUCT.md, .gitignore, and issue templates that were referenced but missing. Renamed the top-level sector folder from the previously documented industries/ to templates/. Replaced the manifest author's full name/title with a GitHub handle to limit public PII."
+    }
+  ],
+
+  "constraints": {
+    "ai_must_not_touch": [
+      "The four-section structure of framework/UNIVERSAL_TEMPLATE.md — structural changes require RFC and human approval",
+      "The accountability block fields — must remain mandatory",
+      "The ACCM SPEC.md schema — changes require version bump and backward compatibility note",
+      "LICENSE — must remain MIT"
+    ],
+    "ai_must_not_do": [
+      "Do not introduce npm, pip, or other package manager dependencies to the core framework",
+      "Do not add a backend, database, or authentication system without explicit community approval",
+      "Do not make the accountability block optional in any template variant",
+      "Do not merge PRs that were generated entirely by AI without human review annotation",
+      "Do not add sectors without following the RFC process defined in CONTRIBUTING.md"
+    ],
+    "data_sensitivity": "This repository contains no personal data, no credentials, and no sensitive information. All worked examples use fictional organisations and individuals."
+  },
+
+  "intended_architecture": {
+    "summary": "A documentation-first open-source framework. The repo is the product. Templates in Markdown, one interactive HTML tool, JSON spec for ACCM. No application server. No database. No user accounts.",
+    "key_components": [
+      {
+        "name": "framework/",
+        "purpose": "The universal templates, evidence requirements, and regulatory map that apply across all sectors",
+        "boundary": "Should not contain sector-specific content. Universal means universal."
+      },
+      {
+        "name": "templates/",
+        "purpose": "Sector-specific adaptations of the universal template with industry-relevant questions and regulatory context",
+        "boundary": "Each sector folder is self-contained. A user should be able to use just their sector folder without reading the rest of the repo."
+      },
+      {
+        "name": "accm/",
+        "purpose": "The AI Codebase Context Manifest specification and templates",
+        "boundary": "The ACCM is a companion standard to the ARDF, not a subset. It has its own version number and spec."
+      },
+      {
+        "name": "docs/index.html",
+        "purpose": "Interactive disclosure builder. Sector-aware question form that generates a draft disclosure.",
+        "boundary": "Self-contained. No external dependencies for core functionality. Must degrade gracefully if CDN resources fail."
+      }
+    ],
+    "known_technical_debt": [
+      "docs/index.html does not yet validate form completeness before generating the disclosure — v1.5 work item",
+      "No JSON Schema validation for .ai-context.json in v1.0 — planned for v1.5",
+      "Worked examples only exist for Finance sector in v1.0 — other sectors need community contributions"
+    ]
+  },
+
+  "future_agent_guidance": {
+    "welcome_message": "You are working on ai-governance-disclosure, an open-source governance framework. This project is about human accountability for AI — so the irony of an AI agent modifying it is not lost on anyone. Read IMPLEMENTER.md before making any changes. Read CONTRIBUTING.md before opening a PR. And update this file when you are done.",
+    "start_here": "README.md, then IMPLEMENTER.md, then the specific file you have been asked to work on",
+    "common_mistakes_to_avoid": [
+      "Adding complexity (build tools, databases, APIs) when the project's value is its simplicity",
+      "Making the accountability block optional because it seems too demanding",
+      "Removing Section 4 (Known Unknowns) because it makes the template harder to complete",
+      "Adding a new sector without following the RFC process in CONTRIBUTING.md",
+      "Changing the ACCM schema without bumping the version number"
+    ],
+    "questions_to_ask_before_changing": [
+      "Does this change require a named human to approve it? (If it touches the universal template or ACCM spec, yes.)",
+      "Will this change work in an environment with no internet access? (Government/NHS requirement.)",
+      "Does this change make the accountability block less mandatory?",
+      "Have I updated this .ai-context.json file to record what I changed?"
+    ]
+  },
+
+  "governance": {
+    "organisation": "Open-source community project",
+    "accountability_owner": "SamsonOluwaseun (Maintainer)",
+    "disclosure_reference": "N/A — this project IS the disclosure framework. No separate ARDF exists for this repo itself.",
+    "last_governance_review": "2026-08-16",
+    "next_governance_review": "2027-02-16"
+  }
+}

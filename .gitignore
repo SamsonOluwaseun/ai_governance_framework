@@ -1,0 +1,20 @@
+# Not published — internal launch content
+linkedin_launch_post.md
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+
+# Node (no build step today, but harmless to ignore in advance)
+node_modules/
